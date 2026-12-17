@@ -18,7 +18,7 @@ const navigationItems = [
 
 function Sidebar() {
     return (
-        <aside className="flex h-screen w-64 flex-col border-r border-gray-100 bg-white px-6 py-8">
+        <aside className="hidden h-screen w-64 shrink-0 flex-col border-r border-gray-100 bg-white px-6 py-8 lg:flex">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight text-purple-700">
                     TaskFlow
