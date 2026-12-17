@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NavLink } from "react-router-dom";
 import {
     Menu,
     X,
@@ -12,11 +13,11 @@ import {
 } from "lucide-react";
 
 const navigationItems = [
-    { label: "Dashboard", icon: LayoutDashboard },
-    { label: "My Tasks", icon: ListTodo },
-    { label: "Important", icon: Star },
-    { label: "Complete", icon: CheckCircle },
-    { label: "Categories", icon: Tags },
+    { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+    { label: "My Tasks", icon: ListTodo, path: "/tasks" },
+    { label: "Important", icon: Star, path: "/important" },
+    { label: "Complete", icon: CheckCircle, path: "/complete" },
+    { label: "Categories", icon: Tags, path: "/categories" },
 ];
 
 function MobileHeader() {
@@ -49,18 +50,19 @@ function MobileHeader() {
             {isOpen && (
                 <nav className="absolute left-0 top-full z-50 w-full border-t border-gray-100 bg-white px-5 py-4 shadow-lg">
                     <div className="space-y-2">
-                        {navigationItems.map(({ label, icon: Icon }, index) => (
-                            <button
+                        {navigationItems.map(({ label, icon: Icon, path }) => (
+                            <NavLink
                               key={label}
-                              type="button"
+                              to={path}
+                              end={path === "/"}
                               onClick={() => setIsOpen(false)}
-                              className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ${
-                                index === 0 ? "bg-purple-100 text-purple-700" : "text-gray-500 hover:bg-purple-50 hover:text-purple-700"
+                              className={({ isActive }) => `flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium ${
+                                isActive ? "bg-purple-100 text-purple-700" : "text-gray-500 hover:bg-purple-50 hover:text-purple-700"
                               }`}
                             >
                                 <Icon size={20} />
                                 {label}
-                            </button>
+                            </NavLink>
                         ))}
                     </div>
 
