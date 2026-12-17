@@ -2,7 +2,7 @@ import { Search, Bell, CircleUserRound, } from "lucide-react";
 
 function DashboardHeader() {
     return (
-        <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <header className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h1 className="text-2xl font-bold text-[#252238]">
                     Welcome back!
@@ -13,8 +13,8 @@ function DashboardHeader() {
                 </p>
             </div>
 
-            <div className="flex items-center gap-4">
-                <div className="flex flex-1 items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 lg:w-80">
+            <div className="flex w-full items-center gap-3 sm:gap-4 lg:w-auto">
+                <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 lg:w-80">
                     <Search size={20} className="text-[#8B8798]" />
                     
                     <input
