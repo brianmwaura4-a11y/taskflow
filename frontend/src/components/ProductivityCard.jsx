@@ -4,7 +4,7 @@ function ProductivityCard({ completed = 12, total = 24 }) {
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     
     return(
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center justify-between">
                 <div>
                     <h2 className="text-lg font-semibold text-[#252238]">
