@@ -19,7 +19,7 @@ export const sampleTasks = [
     },
     {
         id: 3,
-        title: "Update mu portfolio",
+        title: "Update my portfolio",
         description: "Add recent projects and update my developer profile.",
         category: "Personal",
         priority: "Low",
