@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import App from "./App";
-import { describe, expect } from "vitest";
+import { describe, it, expect } from "vitest";
 
 describe("TaskFlow App", () => {
     it("renders the TaskFlow heading", () => {
