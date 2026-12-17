@@ -2,7 +2,7 @@ import { Search, Bell, CircleUserRound, } from "lucide-react";
 
 function DashboardHeader() {
     return (
-        <header className="flex fles-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <header className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
                 <h1 className="text-2xl font-bold text-[#252238]">
                     Welcome back!
