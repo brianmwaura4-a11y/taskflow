@@ -1,6 +1,6 @@
 function StatCard({ title, value, icon: Icon, color, background }) {
     return (
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center justify-between">
                 <div>
                     <p className="text-sm font-medium text-[#8B8798]">
