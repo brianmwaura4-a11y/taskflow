@@ -2,7 +2,7 @@ import { PlusCircle } from "lucide-react";
 
 function QuickAddTask() {
     return (
-        <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center gap-3">
                 <div className="rounded-xl bg-purple-100 p-3 text-purple-600">
                     <PlusCircle size={22} />
