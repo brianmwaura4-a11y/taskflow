@@ -1,3 +1,4 @@
+import { NavLink } from "react-router-dom";
 import {
     LayoutDashboard,
     ListTodo,
@@ -9,11 +10,11 @@ import {
 } from "lucide-react";
 
 const navigationItems = [
-    { label: "Dashboard", icon: LayoutDashboard },
-    { label: "My Tasks", icon: ListTodo },
-    { label: "Important", icon: Star },
-    { label: "Completed", icon: CheckCircle },
-    { label: "Categories", icon: Tags },
+    { label: "Dashboard", icon: LayoutDashboard, path: "/" },
+    { label: "My Tasks", icon: ListTodo, path: "/tasks" },
+    { label: "Important", icon: Star, path: "/important" },
+    { label: "Completed", icon: CheckCircle, path: "/completed" },
+    { label: "Categories", icon: Tags, path: "/categories" },
 ];
 
 function Sidebar() {
@@ -30,16 +31,18 @@ function Sidebar() {
             </div>
 
             <nav className="mt-12 flex-1 space-y-2">
-                {navigationItems.map(({ label, icon: Icon }, index) => (
-                    <button
+                {navigationItems.map(({ label, icon: Icon, path }) => (
+                    <NavLink
                       key={label}
-                      className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
-                        index === 0
+                      to={path}
+                      end={path === "/"}
+                      className={({ isActive }) =>`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition-colors ${
+                        isActive
                           ? "bg-purple-100 text-purple-700"
                           : "text-gray-500 hover:bg-purple-50 hover:text-purple-700"}`}>
                         <Icon size={20} />
                         {label}
-                    </button>
+                    </NavLink>
                 ))}
             </nav>
 
