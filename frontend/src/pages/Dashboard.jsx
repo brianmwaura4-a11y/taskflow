@@ -4,11 +4,14 @@ import StatsSection from "../components/StatsSection";
 import ProductivityCard from "../components/ProductivityCard";
 import RecentTasks from "../components/RecentTasks";
 import QuickAddTask from "../components/QuickAddTask";
+import MobileHeader from "../components/MobileHeader";
 
 function Dashboard() {
     return (
-        <div className="flex min-h-screen bg-[#F8F7FC]">
+        <div className="flex min-h-screen flex-col bg-[#F8F7FC] lg:flex-row">
             <Sidebar />
+
+            <MobileHeader />
 
             <main className="min-w-0 flex-1 space-y-8 p-8">
                 <DashboardHeader />
