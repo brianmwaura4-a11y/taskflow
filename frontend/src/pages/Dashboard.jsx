@@ -13,7 +13,7 @@ function Dashboard() {
 
             <MobileHeader />
 
-            <main className="min-w-0 flex-1 space-y-8 p-8">
+            <main className="min-w-0 flex-1 space-y-6 p-5 sm:space-y-8 sm:p-8">
                 <DashboardHeader />
 
                 <StatsSection />
