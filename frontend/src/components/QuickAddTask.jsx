@@ -1,6 +1,36 @@
+import { useState } from "react";
 import { PlusCircle } from "lucide-react";
+import { useTasks } from "../context/useTasks";
 
 function QuickAddTask() {
+    const { addTask } = useTasks();
+
+    const [title, setTitle] = useState("");
+    const [category, setCategory] = useState("Work");
+    const [priority, setPriority] = useState("Medium");
+    const [dueDate, setDueDate] = useState("");
+
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        if (!title.trim()) {
+            return;
+        }
+
+        addTask({
+            title: title.trim(),
+            description: "",
+            category,
+            priority,
+            dueDate,
+        });
+
+        setTitle("");
+        setCategory("Work");
+        setPriority("Medium");
+        setDueDate("");
+    }
+
     return (
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center gap-3">
@@ -19,7 +49,8 @@ function QuickAddTask() {
                 </div>
             </div>
 
-            <form className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit}
+                 className="mt-6 space-y-4">
                 <div>
                     <label
                       htmlFor="task-title"
@@ -31,7 +62,10 @@ function QuickAddTask() {
                     <input
                       id="task-title"
                       type="text"
+                      value={title}
+                      onChange={(event) => setTitle(event.target.value)}
                       placeholder="What needs to be done?"
+                      required
                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                     />
                 </div>
@@ -46,7 +80,8 @@ function QuickAddTask() {
 
                         <select
                           id="task-category"
-                          defaultValue="Work"
+                          value={category}
+                          onChange={(event) => setCategory(event.target.value)}
                           className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-purple-500"
                         >
                             <option value="work">Work</option>
@@ -66,7 +101,8 @@ function QuickAddTask() {
 
                         <select
                           id="task-priority"
-                          defaultValue="Medium"
+                          value={priority}
+                          onChange={(event) => setPriority(event.target.value)}
                           className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-purple-500"
                         >
                             <option value="Low">Low</option>
@@ -87,6 +123,8 @@ function QuickAddTask() {
                     <input
                       id="task-due-date"
                       type="date"
+                      value={dueDate}
+                      onChange={(event) => setDueDate(event.target.value)}
                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-purple-500"
                     />
                 </div>
