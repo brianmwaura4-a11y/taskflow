@@ -3,12 +3,12 @@ import Sidebar from "../components/Sidebar";
 import MobileHeader from "../components/MobileHeader";
 import DashboardHeader from "../components/DashboardHeader";
 import TaskList from "../components/TaskList";
-import { sampleTasks } from "../data/tasks";
 import TaskFilters from "../components/TaskFilters";
 import TaskPriorityFilter from "../components/TaskPriorityFilter";
+import { useTasks } from "../context/useTasks";
 
 function Tasks() {
-    const [tasks, setTasks] = useState(sampleTasks);
+    const { tasks, toggleTask, deleteTask } = useTasks();
 
     const [activeFilter, setActiveFilter] = useState("All");
 
@@ -16,17 +16,8 @@ function Tasks() {
 
     const [searchTerm, setSearchTerm] = useState("");
 
-    function handleToggle(taskId) {
-        setTasks((currentTasks) => currentTasks.map((task) =>
-            task.id === taskId ? {...task, completed: !task.completed} : task));
-    }
-
     function handleEdit(task) {
         console.log("Edit task:", task);
-    }
-
-    function handleDelete(taskId) {
-        setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
     }
 
     const filteredTasks = tasks.filter((task) => {
@@ -85,9 +76,9 @@ function Tasks() {
 
                     <TaskList
                       tasks={filteredTasks}
-                      onToggle={handleToggle}
+                      onToggle={toggleTask}
                       onEdit={handleEdit}
-                      onDelete={handleDelete}
+                      onDelete={deleteTask}
                     />
                 </section>
             </main>

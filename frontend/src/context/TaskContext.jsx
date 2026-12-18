@@ -1,0 +1,36 @@
+import { useState } from "react";
+import { TaskContext } from "./taskContext";
+import { sampleTasks } from "../data/tasks";
+
+export function TaskProvider({ children }) {
+    const [tasks, setTasks] = useState(sampleTasks);
+
+    function addTask(task) {
+        const newTask = {
+            ...task,
+            id: Date.now(),
+            completed: false,
+        };
+        setTasks((currentTasks) => [...currentTasks, newTask]);
+    }
+
+    function toggleTask(taskId) {
+        setTasks((currentTasks) =>
+            currentTasks.map((task) =>
+                task.id === taskId ? {...task, completed: !task.completed } : task
+            )
+        );
+    }
+
+    function deleteTask(taskId) {
+        setTasks((currentTasks) => 
+            currentTasks.filter((task) => task.id !== taskId)
+        );
+    }
+
+    return (
+        <TaskContext.Provider value={{ tasks, addTask, toggleTask, deleteTask }}>
+            {children}
+        </TaskContext.Provider>
+    );
+}
