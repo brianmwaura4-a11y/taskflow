@@ -5,10 +5,11 @@ import DashboardHeader from "../components/DashboardHeader";
 import TaskList from "../components/TaskList";
 import TaskFilters from "../components/TaskFilters";
 import TaskPriorityFilter from "../components/TaskPriorityFilter";
+import EditTaskModal from "../components/EditTaskModal";
 import { useTasks } from "../context/useTasks";
 
 function Tasks() {
-    const { tasks, toggleTask, deleteTask } = useTasks();
+    const { tasks, toggleTask, deleteTask, updateTask } = useTasks();
 
     const [activeFilter, setActiveFilter] = useState("All");
 
@@ -16,8 +17,15 @@ function Tasks() {
 
     const [searchTerm, setSearchTerm] = useState("");
 
+    const [editingTask, setEditingTask] = useState(null);
+
     function handleEdit(task) {
-        console.log("Edit task:", task);
+        setEditingTask(task);
+    }
+
+    function handleSave(updatedTask) {
+        updateTask(updatedTask);
+        setEditingTask(null);
     }
 
     const filteredTasks = tasks.filter((task) => {
@@ -82,6 +90,14 @@ function Tasks() {
                     />
                 </section>
             </main>
+
+            {editingTask && (
+                <EditTaskModal
+                  task={editingTask}
+                  onSave={handleSave}
+                  onClose={() => setEditingTask(null)}
+                />
+            )}
         </div>
     );
 }

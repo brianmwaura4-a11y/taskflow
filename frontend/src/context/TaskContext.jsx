@@ -28,8 +28,16 @@ export function TaskProvider({ children }) {
         );
     }
 
+    function updateTask(updatedTask) {
+        setTasks((currentTasks) =>
+            currentTasks.map((task) =>
+                task.id === updatedTask.id ? updatedTask : task
+            )
+        );
+    }
+
     return (
-        <TaskContext.Provider value={{ tasks, addTask, toggleTask, deleteTask }}>
+        <TaskContext.Provider value={{ tasks, addTask, toggleTask, deleteTask, updateTask }}>
             {children}
         </TaskContext.Provider>
     );

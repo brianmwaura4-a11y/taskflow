@@ -48,7 +48,7 @@ function TaskCard({ task, onToggle, onEdit, onDelete }) {
                             </p>
                         )}
 
-                        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text[#8B8798">
+                        <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-[#8B8798]">
                             <span>{task.category}</span>
 
                             {task.dueDate && (
