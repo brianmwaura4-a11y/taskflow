@@ -6,6 +6,7 @@ function QuickAddTask() {
     const { addTask } = useTasks();
 
     const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
     const [category, setCategory] = useState("Work");
     const [priority, setPriority] = useState("Medium");
     const [dueDate, setDueDate] = useState("");
@@ -19,13 +20,14 @@ function QuickAddTask() {
 
         addTask({
             title: title.trim(),
-            description: "",
+            description: description.trim(),
             category,
             priority,
             dueDate,
         });
 
         setTitle("");
+        setDescription("");
         setCategory("Work");
         setPriority("Medium");
         setDueDate("");
@@ -49,8 +51,7 @@ function QuickAddTask() {
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit}
-                 className="mt-6 space-y-4">
+            <form onSubmit={handleSubmit} className="mt-6 space-y-4">
                 <div>
                     <label
                       htmlFor="task-title"
@@ -69,6 +70,25 @@ function QuickAddTask() {
                       className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
                     />
                 </div>
+
+                <div>
+                    <label
+                          htmlFor="task-description"
+                          className="mb-2 block text-sm font-medium text-[#252238]"
+                        >
+                            Description
+                        </label>
+
+                        <textarea
+                          id="task-description"
+                          value={description}
+                          onChange={(event) => setDescription(event.target.value)}
+                          placeholder="Add more details about this task..."
+                          rows={3}
+                          className="w-full resize-y rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none transition focus:border-purple-500 focus:ring-2 focus:ring-purple-100"
+                        />
+                </div>
+                
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label
