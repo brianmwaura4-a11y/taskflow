@@ -1,6 +1,6 @@
 import TaskCard from "./TaskCard";
 
-function TaskList({ tasks, onToggle, onEdit, onDelete }) {
+function TaskList({ tasks, onToggle, onToggleImportant, onEdit, onDelete }) {
     if (tasks.length === 0) {
         return (
             <div className="rounded-2xl border border-dashed border-gray-200 bg-white px-6 py-12 text-center">
@@ -22,6 +22,7 @@ function TaskList({ tasks, onToggle, onEdit, onDelete }) {
                   key={task.id}
                   task={task}
                   onToggle={onToggle}
+                  onToggleImportant={onToggleImportant}
                   onEdit={onEdit}
                   onDelete={onDelete}
                 />

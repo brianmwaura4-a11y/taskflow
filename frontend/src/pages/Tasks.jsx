@@ -10,7 +10,7 @@ import DeleteTaskModal from "../components/DeleteTaskModal";
 import { useTasks } from "../context/useTasks";
 
 function Tasks() {
-    const { tasks, toggleTask, deleteTask, updateTask } = useTasks();
+    const { tasks, toggleTask, toggleImportant, deleteTask, updateTask } = useTasks();
 
     const [activeFilter, setActiveFilter] = useState("All");
 
@@ -100,6 +100,7 @@ function Tasks() {
                     <TaskList
                       tasks={filteredTasks}
                       onToggle={toggleTask}
+                      onToggleImportant={toggleImportant}
                       onEdit={handleEdit}
                       onDelete={handleDelete}
                     />

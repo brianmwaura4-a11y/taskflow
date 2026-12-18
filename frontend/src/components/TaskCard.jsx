@@ -13,7 +13,7 @@ const priorityStyles = {
     Low: "bg-green-100 text-green-600",
 };
 
-function TaskCard({ task, onToggle, onEdit, onDelete }) {
+function TaskCard({ task, onToggle, onToggleImportant, onEdit, onDelete }) {
     return (
         <article className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-5">
             <div className="flex items-start justify-between gap-4">
@@ -61,7 +61,28 @@ function TaskCard({ task, onToggle, onEdit, onDelete }) {
                     </div>
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label={
+                        task.important
+                            ? `Remove ${task.title} from important tasks`
+                            : `Mark ${task.title} as important`
+                      }
+                      aria-pressed={Boolean(task.important)}
+                      onClick={() => onToggleImportant(task.id)}
+                      className={`rounded-lg p-2 transition hover:bg-yellow-50 ${
+                        task.important
+                            ? "text-yellow-500"
+                            : "text-gray-400 hover:text-yellow-500"
+                      }`}
+                    >
+                        <Star
+                          size={17}
+                          className={task.important ? "fill-yellow-400" : ""}
+                        />
+                    </button>
+
                     <button
                       type="button"
                       aria-label={`Edit ${task.title}`}

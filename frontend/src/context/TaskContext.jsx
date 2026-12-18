@@ -10,6 +10,7 @@ export function TaskProvider({ children }) {
             ...task,
             id: Date.now(),
             completed: false,
+            important: false,
         };
         setTasks((currentTasks) => [...currentTasks, newTask]);
     }
@@ -18,6 +19,16 @@ export function TaskProvider({ children }) {
         setTasks((currentTasks) =>
             currentTasks.map((task) =>
                 task.id === taskId ? {...task, completed: !task.completed } : task
+            )
+        );
+    }
+
+    function toggleImportant(taskId) {
+        setTasks((currentTasks) =>
+            currentTasks.map((task) =>
+                task.id === taskId
+                  ? { ...task, important: !task.important }
+                  : task
             )
         );
     }
@@ -37,7 +48,7 @@ export function TaskProvider({ children }) {
     }
 
     return (
-        <TaskContext.Provider value={{ tasks, addTask, toggleTask, deleteTask, updateTask }}>
+        <TaskContext.Provider value={{ tasks, addTask, toggleTask, toggleImportant, deleteTask, updateTask }}>
             {children}
         </TaskContext.Provider>
     );
