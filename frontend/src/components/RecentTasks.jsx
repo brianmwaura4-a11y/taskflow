@@ -33,7 +33,10 @@ const priorityStyles = {
     Low: "bg-green-100 text-green-600",
 };
 
-function RecentTasks() {
+function RecentTasks({ searchTerm = "" }) {
+    const filteredTasks = tasks.filter((task) =>
+        task.title.toLowerCase().includes(searchTerm.toLowerCase())
+    );
     return (
         <section className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
             <div className="flex items-center justify-between">
@@ -57,7 +60,7 @@ function RecentTasks() {
 
             <div
               className="mt-6 divide-y divide-gray-100">
-                {tasks.map((task) => (
+                {filteredTasks.map((task) => (
                     <div
                       key={task.id}
                       className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between"

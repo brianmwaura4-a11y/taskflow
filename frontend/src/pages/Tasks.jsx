@@ -14,6 +14,8 @@ function Tasks() {
 
     const [activePriority, setActivePriority] = useState("All");
 
+    const [searchTerm, setSearchTerm] = useState("");
+
     function handleToggle(taskId) {
         setTasks((currentTasks) => currentTasks.map((task) =>
             task.id === taskId ? {...task, completed: !task.completed} : task));
@@ -37,7 +39,11 @@ function Tasks() {
             activePriority === "All" ||
             task.priority === activePriority;
 
-        return matchesStatus && matchesPriority;
+        const matchesSearch = 
+            task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            (task.description || "").toLowerCase().includes(searchTerm.toLowerCase());
+
+        return matchesStatus && matchesPriority && matchesSearch;
     });
 
     return (
@@ -47,7 +53,10 @@ function Tasks() {
             <MobileHeader />
 
             <main className="min-w-0 flex-1 space-y-6 p-5 sm:space-y-8 sm:p-8">
-                <DashboardHeader />
+                <DashboardHeader
+                  searchTerm={searchTerm}
+                  onSearchChange={setSearchTerm}
+                />
 
                 <section>
                     <div className="mb-6">

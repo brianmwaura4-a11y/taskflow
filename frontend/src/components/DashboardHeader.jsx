@@ -1,6 +1,9 @@
 import { Search, Bell, CircleUserRound, } from "lucide-react";
 
-function DashboardHeader() {
+function DashboardHeader({
+    searchTerm = "",
+    onSearchChange = () => {},
+}) {
     return (
         <header className="flex flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div>
@@ -21,6 +24,8 @@ function DashboardHeader() {
                       type="search"
                       placeholder="Search your tasks..."
                       aria-label="Search your tasks"
+                      value={searchTerm}
+                      onChange={(event) => onSearchChange(event.target.value)}
                       className="w-full bg-transparent text-sm text-[#252238] outline-none placeholder:text-[#8B8798]"
                     />
                 </div>
