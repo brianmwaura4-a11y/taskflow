@@ -4,9 +4,12 @@ import MobileHeader from "../components/MobileHeader";
 import DashboardHeader from "../components/DashboardHeader";
 import TaskList from "../components/TaskList";
 import { sampleTasks } from "../data/tasks";
+import TaskFilters from "../components/TaskFilters";
 
 function Tasks() {
     const [tasks, setTasks] = useState(sampleTasks);
+
+    const [activeFilter, setActiveFilter] = useState("All");
 
     function handleToggle(taskId) {
         setTasks((currentTasks) => currentTasks.map((task) =>
@@ -20,6 +23,18 @@ function Tasks() {
     function handleDelete(taskId) {
         setTasks((currentTasks) => currentTasks.filter((task) => task.id !== taskId));
     }
+
+    const filteredTasks = tasks.filter((task) => {
+        if (activeFilter === "Pending") {
+            return !task.completed;
+        }
+
+        if (activeFilter === "Completed") {
+            return task.completed;
+        }
+
+        return true;
+    });
 
     return (
         <div className="flex min-h-screen flex-col bg-[#F8F7FC] lg:flex-row">
@@ -41,8 +56,15 @@ function Tasks() {
                         </p>
                     </div>
 
+                    <div className="mb-6">
+                        <TaskFilters
+                          activeFilter={activeFilter}
+                          onFilterChange={setActiveFilter}
+                        />
+                    </div>
+
                     <TaskList
-                      tasks={tasks}
+                      tasks={filteredTasks}
                       onToggle={handleToggle}
                       onEdit={handleEdit}
                       onDelete={handleDelete}
