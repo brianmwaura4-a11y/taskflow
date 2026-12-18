@@ -1,5 +1,6 @@
 import { CalendarDays, Circle, CircleCheck, Star } from "lucide-react";
 import { useTasks } from "../context/useTasks";
+import { Link } from "react-router-dom";
 
 const priorityStyles = {
   High: "bg-red-100 text-red-600",
@@ -30,12 +31,12 @@ function RecentTasks({ searchTerm = "" }) {
           </p>
         </div>
 
-        <button
-          type="button"
+        <Link
+          to="/tasks"
           className="text-sm font-semibold text-purple-600 hover:text-purple-700"
         >
           View all
-        </button>
+        </Link>
       </div>
 
       <div className="mt-6 divide-y divide-gray-100">
