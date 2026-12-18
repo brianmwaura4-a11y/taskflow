@@ -6,6 +6,7 @@ import TaskList from "../components/TaskList";
 import TaskFilters from "../components/TaskFilters";
 import TaskPriorityFilter from "../components/TaskPriorityFilter";
 import EditTaskModal from "../components/EditTaskModal";
+import DeleteTaskModal from "../components/DeleteTaskModal";
 import { useTasks } from "../context/useTasks";
 
 function Tasks() {
@@ -19,6 +20,8 @@ function Tasks() {
 
     const [editingTask, setEditingTask] = useState(null);
 
+    const [deletingTask, setDeletingTask] = useState(null);
+
     function handleEdit(task) {
         setEditingTask(task);
     }
@@ -26,6 +29,18 @@ function Tasks() {
     function handleSave(updatedTask) {
         updateTask(updatedTask);
         setEditingTask(null);
+    }
+
+    function handleDelete(taskId) {
+        const task = tasks.find((item) => item.id === taskId);
+        setDeletingTask(task || null);
+    }
+
+    function confirmDelete() {
+        if (!deletingTask) return;
+
+        deleteTask(deletingTask.id);
+        setDeletingTask(null);
     }
 
     const filteredTasks = tasks.filter((task) => {
@@ -86,7 +101,7 @@ function Tasks() {
                       tasks={filteredTasks}
                       onToggle={toggleTask}
                       onEdit={handleEdit}
-                      onDelete={deleteTask}
+                      onDelete={handleDelete}
                     />
                 </section>
             </main>
@@ -96,6 +111,14 @@ function Tasks() {
                   task={editingTask}
                   onSave={handleSave}
                   onClose={() => setEditingTask(null)}
+                />
+            )}
+
+            {deletingTask && (
+                <DeleteTaskModal
+                  task={deletingTask}
+                  onConfirm={confirmDelete}
+                  onClose={() => setDeletingTask(null)}
                 />
             )}
         </div>
