@@ -1,6 +1,12 @@
 import { TrendingUp } from "lucide-react";
+import { useTasks } from "../context/useTasks";
 
-function ProductivityCard({ completed = 12, total = 24 }) {
+function ProductivityCard() {
+    const { tasks } = useTasks();
+
+    const completed = tasks.filter((task) => task.completed).length;
+    const total = tasks.length;
+
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
     
     return(
@@ -12,11 +18,11 @@ function ProductivityCard({ completed = 12, total = 24 }) {
                     </h2>
 
                     <p className="mt-1 text-sm text-[#8B8798]">
-                        Your task completion progess
+                        Your task completion progress
                     </p>
                 </div>
 
-                <div className="rounde-xl bg-purple-100 p-3 text-purple-600">
+                <div className="rounded-xl bg-purple-100 p-3 text-purple-600">
                     <TrendingUp size={22} />
                 </div>
             </div>
