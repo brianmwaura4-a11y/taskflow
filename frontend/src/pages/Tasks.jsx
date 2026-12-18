@@ -5,11 +5,14 @@ import DashboardHeader from "../components/DashboardHeader";
 import TaskList from "../components/TaskList";
 import { sampleTasks } from "../data/tasks";
 import TaskFilters from "../components/TaskFilters";
+import TaskPriorityFilter from "../components/TaskPriorityFilter";
 
 function Tasks() {
     const [tasks, setTasks] = useState(sampleTasks);
 
     const [activeFilter, setActiveFilter] = useState("All");
+
+    const [activePriority, setActivePriority] = useState("All");
 
     function handleToggle(taskId) {
         setTasks((currentTasks) => currentTasks.map((task) =>
@@ -25,15 +28,16 @@ function Tasks() {
     }
 
     const filteredTasks = tasks.filter((task) => {
-        if (activeFilter === "Pending") {
-            return !task.completed;
-        }
+        const matchesStatus = 
+            activeFilter === "All" ||
+            (activeFilter === "Pending" && !task.completed) ||
+            (activeFilter === "Completed" && task.completed);
 
-        if (activeFilter === "Completed") {
-            return task.completed;
-        }
+        const matchesPriority =
+            activePriority === "All" ||
+            task.priority === activePriority;
 
-        return true;
+        return matchesStatus && matchesPriority;
     });
 
     return (
@@ -60,6 +64,13 @@ function Tasks() {
                         <TaskFilters
                           activeFilter={activeFilter}
                           onFilterChange={setActiveFilter}
+                        />
+                    </div>
+
+                    <div className="mb-6">
+                        <TaskPriorityFilter
+                          activePriority={activePriority}
+                          onPriorityChange={setActivePriority}
                         />
                     </div>
 
