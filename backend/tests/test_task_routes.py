@@ -167,3 +167,103 @@ def test_user_cannot_access_another_users_task(client):
     
     assert response.status_code == 404
     assert response.json["message"] == "Task not found"
+
+def test_create_task_with_invalid_priority(client):
+    headers = register_and_login(client)
+    
+    response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Test task",
+            "priority": "Urgent",
+        },
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid task priority"
+
+def test_create_task_with_invalid_category(client):
+    headers = register_and_login(client)
+    
+    response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Test task",
+            "category": "Shopping",
+        },
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid task category"
+
+def test_update_task_with_invalid_boolean(client):
+    headers = register_and_login(client)
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Test task"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    response = client.put(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+        json={"completed": "true"},
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Completed must be a boolean"
+
+def test_create_task_with_invalid_description(client):
+    headers = register_and_login(client)
+    
+    response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Test task",
+            "description": 12345,
+        },
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Description must be text"
+    
+def test_create_task_with_invalid_due_date(client):
+    headers = register_and_login(client)
+    
+    response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Test task",
+            "due_date": 2026-13-45,
+        },
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid due date format"
+
+def test_update_task_with_invalid_due_date(client):
+    headers = register_and_login(client)
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Test task"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    response = client.put(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+        json={"due_date": "2026-13-45"},
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid due date format"

@@ -9,6 +9,10 @@ from app.models.task import Task
 
 task_bp = Blueprint("tasks", __name__, url_prefix="/api/tasks")
 
+ALLOWED_PRIORITIES = {"Low", "Medium", "High"}
+
+ALLOWED_CATEGORIES = {"Work", "Personal", "Study", "Other"}
+
 @task_bp.route("", methods=["GET"])
 @jwt_required()
 def get_tasks():
@@ -47,18 +51,46 @@ def create_task():
         return jsonify({"message": "Request body is required"}), 400
     
     title = data.get("title", "").strip()
+    description = data.get("description", "") 
     
     if not title:
         return jsonify({"message": "Task title is required"}), 400
+    
+    if not isinstance(description, str):
+        return jsonify({"message": "Description must be text"}), 400
+    
+    priority = data.get("priority", "Medium")
+    category = data.get("category", "Other")
+    
+    if not isinstance(priority, str) or priority not in ALLOWED_PRIORITIES:
+        return jsonify({"message": "Invalid task priority"}), 400
+    
+    if not isinstance(category, str) or category not in ALLOWED_CATEGORIES:
+        return jsonify({"message": "Invalid task category"}), 400
+    
+    due_date_value = data.get("due_date")
+    due_date = None
+    
+    if due_date_value not in (None, ""):
+        if not isinstance(due_date_value, str):
+            return jsonify({"message": "Invalid due date format"}), 400
+        
+        try:
+            due_date = date.fromisoformat(due_date_value)
+        except ValueError:
+            return jsonify({"message": "Invalid due date format"}), 400
+        
+        if due_date.isoformat() != due_date_value:
+            return jsonify({"message": "Use YYYY-MM-DD date format"}), 400
     
     user_id = int(get_jwt_identity())
     
     task = Task(
         title=title,
-        description=data.get("description"),
-        priority=data.get("priority", "Medium"),
-        category=data.get("category", "Other"),
-        due_date=date.fromisoformat(data["due_date"]) if data.get("due_date") else None,
+        description=description.strip() or None,
+        priority=priority,
+        category=category,
+        due_date=due_date,
         user_id=user_id,
     )
     
@@ -134,29 +166,58 @@ def update_task(task_id):
         task.title = title.strip()
         
     if "description" in data:
-        task.description = data["description"]
+        description = data["description"]
+        
+        if not isinstance(description, str):
+            return jsonify({"message": "Description must be text"}), 400
+        
+        task.description = description.strip() or None
         
     if "priority" in data:
-        task.priority = data["priority"]
+        priority = data["priority"]
+        
+        if not isinstance(priority, str) or priority not in ALLOWED_PRIORITIES:
+            return jsonify({"message": "Invalid task priority"}), 400
+        
+        task.priority = priority
         
     if "category" in data:
-        task.category = data["category"]
+        category = data["category"]
+        
+        if not isinstance(category, str) or category not in ALLOWED_CATEGORIES:
+            return jsonify({"message": "Invalid task category"}), 400
+        
+        task.category = category
         
     if "completed" in data:
+        if not isinstance(data["completed"], bool):
+            return jsonify({"message": "Completed must be a boolean"}), 400
+        
         task.completed = data["completed"]
         
     if "important" in data:
+        if not isinstance(data["important"], bool):
+            return jsonify({"message": "Important must be a boolean"}), 400
+        
         task.important = data["important"]
         
     if "due_date" in data:
-        try:
-            task.due_date = (
-                date.fromisoformat(data["due_date"])
-                if data["due_date"]
-                else None
-            )
-        except (ValueError, TypeError):
+        due_date_value = data["due_date"]
+        
+        if due_date_value in (None, ""):
+            task.due_date = None
+        elif not isinstance(due_date_value, str):
             return jsonify({"message": "Invalid due date format"}), 400
+        else:
+            try:
+                parsed_date = date.fromisoformat(due_date_value)
+            except ValueError:
+                return jsonify({"message": "Invalid due date format"}), 400
+            
+            if parsed_date.isoformat() != due_date_value:
+                return jsonify({"message": "Use YYYY-MM-DD date format"}), 400
+            
+            task.due_date = parsed_date
         
     db.session.commit()
     
