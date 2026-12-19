@@ -1,0 +1,169 @@
+def register_and_login(client, email="test@example.com"):
+    client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Test User",
+            "email": email,
+            "password": "TestPassword123!",
+        },
+    )
+    
+    response = client.post(
+        "/api/auth/login",
+        json={
+            "email": email,
+            "password": "TestPassword123!",
+        },
+    )
+    
+    token = response.json["access_token"]
+    
+    return {
+        "Authorization": f"Bearer {token}"
+    }
+
+def test_create_task(client):
+    headers = register_and_login(client)
+    
+    response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Complete TaskFlow",
+            "description": "Finish the backend development",
+            "priority": "High",
+            "category": "Study",
+            "due_date": "2026-12-25",
+        },
+    )
+    
+    assert response.status_code == 201
+    assert response.json["message"] == "Task created successfully"
+    assert response.json["task"]["title"] == "Complete TaskFlow"
+    assert response.json["task"]["priority"] == "High"
+    assert response.json["task"]["category"] == "Study"
+
+def test_get_all_tasks(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Task One"},
+    )
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Task Two"},
+    )
+    
+    response = client.get(
+        "/api/tasks",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 2
+    assert response.json["tasks"][0]["title"] == "Task Two"
+    assert response.json["tasks"][1]["title"] == "Task One"
+
+def test_get_single_task(client):
+    headers = register_and_login(client)
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Learn Flask"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    response  = client.get(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert response.json["task"]["id"] == task_id
+    assert response.json["task"]["title"] == "Learn Flask"
+
+def test_update_task(client):
+    headers = register_and_login(client)
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Original task"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    response = client.put(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+        json={
+            "title": "Updated task",
+            "priority": "High",
+            "completed": True,
+        },
+    )
+    
+    assert response.status_code == 200
+    assert response.json["message"] == "Task updated successfully"
+    assert response.json["task"]["title"] == "Updated task"
+    assert response.json["task"]["priority"] == "High"
+    assert response.json["task"]["completed"] is True
+
+def test_delete_task(client):
+    headers = register_and_login(client)
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Task to delete"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    response = client.delete(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert response.json["message"] == "Task deleted successfully"
+    
+    get_response = client.get(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+    )
+    
+    assert get_response.status_code == 404
+
+def test_user_cannot_access_another_users_task(client):
+    user_one_headers = register_and_login(
+        client,
+        email="userone@example.com",
+    )
+    
+    create_response = client.post(
+        "/api/tasks",
+        headers=user_one_headers,
+        json={"title": "Private task"},
+    )
+    
+    task_id = create_response.json["task"]["id"]
+    
+    user_two_headers = register_and_login(
+        client,
+        email="usertwo@example.com",
+    )
+    
+    response = client.get(
+        f"/api/tasks/{task_id}",
+        headers=user_two_headers,
+    )
+    
+    assert response.status_code == 404
+    assert response.json["message"] == "Task not found"

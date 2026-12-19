@@ -12,6 +12,7 @@ jwt = JWTManager()
 from app.models.user import User
 from app.models.task import Task
 from app.routes.auth_routes import auth_bp
+from app.routes.task_routes import task_bp
 
 def create_app():
     app = Flask(__name__)
@@ -22,6 +23,7 @@ def create_app():
     migrate.init_app(app, db)
     jwt.init_app(app)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(task_bp)
     
     @app.route("/")
     def home():
