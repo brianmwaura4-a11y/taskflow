@@ -9,6 +9,9 @@ db = SQLAlchemy()
 migrate = Migrate()
 jwt = JWTManager()
 
+from app.models.user import User
+from app.models.task import Task
+
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
