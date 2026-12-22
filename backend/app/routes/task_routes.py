@@ -1,7 +1,7 @@
 from datetime import date
 
 from flask import Blueprint, request, jsonify
-from sqlalchemy import func
+from sqlalchemy import func, case
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
@@ -27,7 +27,7 @@ def get_tasks():
         query = query.filter_by(completed=True)
     elif status == "pending":
         query = query.filter_by(completed=False)
-    elif status is not None:
+    elif status:
         return jsonify({"message": "Invalid task status"}), 400
     
     priority = request.args.get("priority")
@@ -52,8 +52,29 @@ def get_tasks():
         query = query.filter(
             func.lower(Task.title).contains(search.lower())
         )
+
+    sort = request.args.get("sort", "newest")
     
-    tasks = query.order_by(Task.created_at.desc()).all()
+    if sort == "newest":    
+        query = query.order_by(Task.created_at.desc())
+    elif sort == "oldest":
+        query = query.order_by(Task.created_at.asc())
+    elif sort == "due_date":
+        query = query.order_by(
+            Task.due_date.is_(None),
+            Task.due_date.asc(),
+        )
+    elif sort == "priority":
+        priority_order = case(
+            (Task.priority == "High", 1),
+            (Task.priority == "Medium", 2),
+            (Task.priority == "Low", 3),
+        )
+        query = query.order_by(priority_order.asc())
+    else:
+        return jsonify({"message": "Invalid sort option"}), 400
+    
+    tasks = query.all()
     
     return jsonify({
         "tasks": [
@@ -98,6 +119,15 @@ def create_task():
     if not isinstance(category, str) or category not in ALLOWED_CATEGORIES:
         return jsonify({"message": "Invalid task category"}), 400
     
+    completed = data.get("completed", False)
+    important = data.get("important", False)
+    
+    if not isinstance(completed, bool):
+        return jsonify({"message": "Completed must be a boolean"}), 400
+    
+    if not isinstance(important, bool):
+        return jsonify({"message": "Important must be a boolean"}), 400
+    
     due_date_value = data.get("due_date")
     due_date = None
     
@@ -120,6 +150,8 @@ def create_task():
         description=description.strip() or None,
         priority=priority,
         category=category,
+        completed=completed,
+        important=important,
         due_date=due_date,
         user_id=user_id,
     )

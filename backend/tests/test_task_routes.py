@@ -471,3 +471,207 @@ def test_search_tasks_with_no_matches(client):
     
     assert response.status_code == 200
     assert len(response.json["tasks"]) == 0
+
+def test_get_tasks_sorted_newest_first(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "First task"},
+    )
+    
+    client.post(
+         "/api/tasks",
+         headers=headers,
+         json={"title": "Second task"},
+    )
+    
+    response = client.get(
+        "/api/tasks?sort=newest",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert response.json["tasks"][0]["title"] == "Second task"
+    assert response.json["tasks"][1]["title"] == "First task"
+    
+def test_get_tasks_sorted_oldest_first(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "First task"}
+    )
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Second task"}
+    )
+    
+    response = client.get(
+        "/api/tasks?sort=oldest",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert response.json["tasks"][0]["title"] == "First task"
+    assert response.json["tasks"][1]["title"] == "Second task"
+    
+def test_get_tasks_with_invalid_sort(client):
+    headers = register_and_login(client)
+    
+    response = client.get(
+        "/api/tasks?sort=random",
+        headers=headers,
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid sort option"
+
+def test_get_tasks_sorted_by_due_date(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Later task",
+            "due_date": "2026-12-30",
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Earlier task",
+            "due_date": "2026-12-24",
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "No due date task"},
+    )
+    
+    response = client.get(
+        "/api/tasks?sort=due_date",
+        headers=headers,
+    )
+    tasks = response.json["tasks"]
+    
+    assert response.status_code == 200
+    assert len(tasks) == 3
+    assert tasks[0]["title"] == "Earlier task"
+    assert tasks[1]["title"] == "Later task"
+    assert tasks[2]["title"] == "No due date task"
+
+def test_get_tasks_sorted_by_due_date_with_all_missing_dates(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "First task"},
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Second task"},
+    )
+    
+    response = client.get(
+        "/api/tasks?sort=due_date",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 2
+    assert all(
+        task["due_date"] is None
+        for task in response.json["tasks"]
+    )
+
+def test_get_tasks_sorted_by_priority(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Low priority task",
+            "priority": "Low",
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "High priority task",
+            "priority": "High",
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Medium priority task",
+            "priority": "Medium",
+        },
+    )
+    
+    response = client.get(
+        "/api/tasks?sort=priority",
+        headers=headers,
+    )
+    tasks = response.json["tasks"]
+    
+    assert response.status_code == 200
+    assert len(tasks) == 3
+    assert tasks[0]["priority"] == "High"
+    assert tasks[1]["priority"] == "Medium"
+    assert tasks[2]["priority"] == "Low"
+    
+def test_priority_sorting_with_other_filters(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "High priority pending task",
+            "priority": "High",
+            "completed": False,
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Medium priority pending task",
+            "priority": "Medium",
+            "completed": False,
+        },
+    )
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "High priority completed task",
+            "priority": "High",
+            "completed": True,
+        },
+    )
+    
+    response = client.get(
+        "/api/tasks?status=pending&sort=priority",
+        headers=headers,
+    )
+    tasks = response.json["tasks"]
+    
+    assert response.status_code == 200
+    assert len(tasks) == 2
+    assert tasks[0]["priority"] == "High"
+    assert tasks[1]["priority"] == "Medium"
