@@ -267,3 +267,207 @@ def test_update_task_with_invalid_due_date(client):
     
     assert response.status_code == 400
     assert response.json["message"] == "Invalid due date format"
+    
+def test_get_completed_tasks(client):
+    headers = register_and_login(client)
+
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Pending task"},
+    )
+
+    completed_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Completed task"},
+    )
+
+    task_id = completed_response.json["task"]["id"]
+
+    client.put(
+        f"/api/tasks/{task_id}",
+        headers=headers,
+        json={"completed": True},
+    )
+
+    response = client.get(
+        "/api/tasks?status=completed",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["title"] == "Completed task"
+    assert response.json["tasks"][0]["completed"] is True
+
+def test_get_pending_tasks(client):
+    headers = register_and_login(client)
+
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Pending task"},
+    )
+
+    completed_response = client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Completed task"},
+    )
+
+    completed_task_id = completed_response.json["task"]["id"]
+
+    client.put(
+        f"/api/tasks/{completed_task_id}",
+        headers=headers,
+        json={"completed": True},
+    )
+
+    response = client.get(
+        "/api/tasks?status=pending",
+        headers=headers,
+    )
+
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["title"] == "Pending task"
+    assert response.json["tasks"][0]["completed"] is False
+
+def test_get_tasks_with_invalid_status(client):
+    headers = register_and_login(client)
+
+    response = client.get(
+        "/api/tasks?status=invalid",
+        headers=headers,
+    )
+
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid task status"
+    
+def test_get_tasks_by_priority(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Low priority task",
+            "priority": "High",
+        },
+    )
+    
+    response = client.get(
+        "/api/tasks?priority=High",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["priority"] == "High"
+    
+def test_get_tasks_with_invalid_priority_filter(client):
+    headers = register_and_login(client)
+    
+    response = client.get(
+        "/api/tasks?priority=Urgent",
+        headers=headers,
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid task priority"
+
+def test_get_tasks_by_category(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Work task",
+            "category": "Work",
+        },
+    )
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={
+            "title": "Study task",
+            "category": "Study",
+        },
+    )
+    
+    response = client.get(
+        "/api/tasks?category=Work",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["title"] == "Work task"
+    assert response.json["tasks"][0]["category"] == "Work"
+    
+def test_get_tasks_with_invalid_category_filter(client):
+    headers = register_and_login(client)
+    
+    response = client.get(
+        "/api/tasks?category=Shopping",
+        headers=headers,
+    )
+    
+    assert response.status_code == 400
+    assert response.json["message"] == "Invalid task category"
+
+def test_search_tasks_by_title(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Complete React project"},
+    )
+    
+    response = client.get(
+        "/api/tasks?search=React",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["title"] == "Complete React project"
+    
+def test_search_tasks_is_case_insensititve(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Learn React development"},
+    )
+    
+    response = client.get(
+        "/api/tasks?search=react",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 1
+    assert response.json["tasks"][0]["title"] == "Learn React development"
+    
+def test_search_tasks_with_no_matches(client):
+    headers = register_and_login(client)
+    
+    client.post(
+        "/api/tasks",
+        headers=headers,
+        json={"title": "Complete React project"},
+    )
+    
+    response = client.get(
+        "/api/tasks?search=Java",
+        headers=headers,
+    )
+    
+    assert response.status_code == 200
+    assert len(response.json["tasks"]) == 0

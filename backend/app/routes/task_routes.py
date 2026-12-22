@@ -1,6 +1,7 @@
 from datetime import date
 
 from flask import Blueprint, request, jsonify
+from sqlalchemy import func
 from flask_jwt_extended import jwt_required, get_jwt_identity
 
 from app import db
@@ -18,12 +19,41 @@ ALLOWED_CATEGORIES = {"Work", "Personal", "Study", "Other"}
 def get_tasks():
     user_id = int(get_jwt_identity())
     
-    tasks = (
-        Task.query
-        .filter_by(user_id=user_id)
-        .order_by(Task.created_at.desc())
-        .all()
-    )
+    query = Task.query.filter_by(user_id=user_id)
+    
+    status = request.args.get("status")
+    
+    if status == "completed":
+        query = query.filter_by(completed=True)
+    elif status == "pending":
+        query = query.filter_by(completed=False)
+    elif status is not None:
+        return jsonify({"message": "Invalid task status"}), 400
+    
+    priority = request.args.get("priority")
+    
+    if priority is not None:
+        if priority not in ALLOWED_PRIORITIES:
+            return jsonify({"message": "Invalid task priority"}), 400
+        
+        query = query.filter_by(priority=priority)
+        
+    category = request.args.get("category")
+    
+    if category is not None:
+        if category not in ALLOWED_CATEGORIES:
+            return jsonify({"message": "Invalid task category"}), 400
+        
+        query = query.filter_by(category=category)
+        
+    search = request.args.get("search", "").strip()
+    
+    if search:
+        query = query.filter(
+            func.lower(Task.title).contains(search.lower())
+        )
+    
+    tasks = query.order_by(Task.created_at.desc()).all()
     
     return jsonify({
         "tasks": [
